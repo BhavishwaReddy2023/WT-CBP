@@ -1,0 +1,389 @@
+# Project File Structure and Description
+
+## Complete File Listing
+
+```
+CampusEventRegistration/
+│
+├── src/
+│   └── com/
+│       └── campusevent/
+│           ├── models/
+│           │   ├── User.java                 (User model class)
+│           │   ├── Event.java                (Event model class)
+│           │   └── Registration.java         (Registration model class)
+│           ├── dao/
+│           │   ├── UserDAO.java              (User database operations)
+│           │   ├── EventDAO.java             (Event database operations)
+│           │   └── RegistrationDAO.java      (Registration database operations)
+│           ├── servlets/
+│           │   ├── LoginServlet.java         (Handle login)
+│           │   ├── RegisterServlet.java      (Handle registration)
+│           │   ├── CreateEventServlet.java   (Create events - Admin only)
+│           │   ├── ViewEventsServlet.java    (Display events)
+│           │   ├── ApplyEventServlet.java    (Register for event)
+│           │   ├── ViewRegistrationsServlet.java (Show registrations)
+│           │   ├── LogoutServlet.java        (Handle logout)
+│           │   ├── AdminDashboardServlet.java (Admin dashboard)
+│           │   └── StudentDashboardServlet.java (Student dashboard)
+│           └── util/
+│               └── DBConnection.java         (Database connection utility)
+│
+├── WebContent/
+│   ├── index.jsp                             (Redirect to login)
+│   ├── login.jsp                             (Login page)
+│   ├── register.jsp                          (Student registration page)
+│   ├── adminDashboard.jsp                    (Admin home page)
+│   ├── studentDashboard.jsp                  (Student home page)
+│   ├── createEvent.jsp                       (Event creation form)
+│   ├── viewEvents.jsp                        (Events display page)
+│   ├── viewRegistrations.jsp                 (Registrations page)
+│   ├── css/
+│   │   └── style.css                         (Application stylesheet)
+│   └── WEB-INF/
+│       └── web.xml                           (Servlet configuration)
+│
+├── Database/
+│   └── database_setup.sql                    (Database initialization script)
+│
+├── Build/
+│   ├── build.bat                             (Windows build script)
+│   ├── build.sh                              (Linux/Mac build script)
+│   └── build.properties                      (Build configuration)
+│
+├── Documentation/
+│   ├── README.md                             (Complete documentation)
+│   ├── QUICK_START.md                        (Quick setup guide)
+│   ├── DEPLOYMENT_GUIDE.txt                  (Detailed deployment guide)
+│   ├── API_REFERENCE.txt                     (API endpoints reference)
+│   └── FILE_STRUCTURE.txt                    (This file)
+│
+├── Configuration/
+│   └── .gitignore                            (Git ignore file)
+│
+└── Project Files/
+    └── build.properties                      (Project properties)
+```
+
+## File Descriptions
+
+### Model Classes (src/com/campusevent/models/)
+
+#### User.java
+- Represents a user in the system
+- Properties: id, name, email, password, role
+- Used by: UserDAO, LoginServlet, RegisterServlet
+
+#### Event.java
+- Represents a campus event
+- Properties: eventId, title, description, date, createdBy
+- Used by: EventDAO, CreateEventServlet, ViewEventsServlet
+
+#### Registration.java
+- Represents a student registration for an event
+- Properties: id, studentId, eventId
+- Used by: RegistrationDAO, ApplyEventServlet, ViewRegistrationsServlet
+
+### DAO Classes (src/com/campusevent/dao/)
+
+#### UserDAO.java
+Methods:
+- `registerUser()` - Create new user
+- `emailExists()` - Check duplicate email
+- `authenticateUser()` - Verify login credentials
+- `getUserById()` - Retrieve user details
+
+#### EventDAO.java
+Methods:
+- `createEvent()` - Create new event
+- `getAllEvents()` - Get all events
+- `getEventById()` - Get specific event
+- `getEventsByAdmin()` - Get events by admin
+- `deleteEvent()` - Remove event
+
+#### RegistrationDAO.java
+Methods:
+- `registerForEvent()` - Register student for event
+- `isStudentRegistered()` - Check duplicate registration
+- `getRegistrationsByEvent()` - Get all registrations for event
+- `getRegistrationsByStudent()` - Get student's registrations
+- `getRegistrationCount()` - Count event registrations
+- `deleteRegistration()` - Cancel registration
+
+### Servlet Classes (src/com/campusevent/servlets/)
+
+#### LoginServlet.java
+- Handles user authentication
+- Validates email and password
+- Sets session attributes
+- Redirects to appropriate dashboard
+
+#### RegisterServlet.java
+- Handles student registration
+- Validates input (required fields, password match)
+- Checks duplicate email
+- Creates student account
+
+#### CreateEventServlet.java
+- Creates new events (Admin only)
+- Validates event details
+- Stores event in database
+- Redirects to events list
+
+#### ViewEventsServlet.java
+- Displays events
+- Shows admin's events or all events
+- Includes registration counts
+- Sets request attributes for JSP
+
+#### ApplyEventServlet.java
+- Registers student for event
+- Checks duplicate registration
+- Inserts registration record
+- Handles error cases
+
+#### ViewRegistrationsServlet.java
+- Shows event registrations (Admin) or personal registrations (Student)
+- Different views based on user role
+- Retrieves student/event details
+
+#### LogoutServlet.java
+- Invalidates user session
+- Redirects to login page
+
+#### AdminDashboardServlet.java
+- Serves admin dashboard page
+- Checks admin role
+- Redirects if not authorized
+
+#### StudentDashboardServlet.java
+- Serves student dashboard page
+- Checks student role
+- Redirects if not authorized
+
+### Utility Classes (src/com/campusevent/util/)
+
+#### DBConnection.java
+- Manages database connections
+- Static method: getConnection()
+- Uses JDBC driver for MySQL
+- Handles driver loading and exceptions
+
+### JSP Pages (WebContent/)
+
+#### index.jsp
+- Entry point redirects to login
+- Minimal page, pure redirect
+
+#### login.jsp
+- Login form with email and password
+- Error message display
+- Link to registration page
+- Simple UI design
+
+#### register.jsp
+- Student registration form
+- Fields: name, email, password, confirm password
+- Email duplicate check
+- Link to login page
+
+#### adminDashboard.jsp
+- Admin home page
+- Navigation to create event and view events
+- Feature list and quick actions
+- Role verification check
+
+#### studentDashboard.jsp
+- Student home page
+- Navigation to browse events and view registrations
+- Feature list and quick actions
+- Role verification check
+
+#### createEvent.jsp
+- Event creation form
+- Fields: title, description, date
+- Form validation
+- Admin only access
+
+#### viewEvents.jsp
+- Events list in table format
+- Shows title, description, date
+- Registration count badge
+- Different actions for admin/student
+- Admin: View registrations button
+- Student: Register button
+
+#### viewRegistrations.jsp
+- Admin view: List of registered students for event
+- Student view: List of registered events
+- Shows relevant details
+- Role-based content display
+
+### Stylesheet (WebContent/css/)
+
+#### style.css
+- Complete application styling
+- Responsive design
+- Form styling
+- Table styling
+- Button styling
+- Alert/message styling
+- Header and footer styling
+- No external dependencies
+
+### Configuration (WebContent/WEB-INF/)
+
+#### web.xml
+- Servlet declarations
+- URL pattern mappings
+- Session configuration
+- Welcome files
+- Security settings
+
+### Database (database_setup.sql)
+
+- Creates database: campus_event_db
+- Creates 3 tables: users, events, registrations
+- Sample data (admin account, students, events)
+- Foreign key relationships
+
+### Build Scripts
+
+#### build.bat (Windows)
+- Compiles Java classes
+- Creates WAR structure
+- Packages WAR file
+- Copies to Tomcat webapps
+
+#### build.sh (Linux/Mac)
+- Bash version of build.bat
+- Same functionality
+- Executable shell script
+
+### Documentation Files
+
+#### README.md
+- Complete project documentation
+- Setup instructions
+- Feature list
+- Troubleshooting guide
+- Future enhancements
+
+#### QUICK_START.md
+- 5-minute setup guide
+- Quick reference
+- Default credentials
+- Common issues
+
+#### DEPLOYMENT_GUIDE.txt
+- Step-by-step deployment
+- IDE setup instructions
+- Troubleshooting details
+- Configuration help
+
+#### API_REFERENCE.txt
+- All endpoints and URLs
+- HTTP methods
+- Parameters and responses
+- Database operations
+- Security notes
+
+#### FILE_STRUCTURE.txt
+- This file
+- Complete file listing
+- File descriptions
+- Purpose of each file
+
+### Configuration Files
+
+#### .gitignore
+- Git repository ignore rules
+- Build artifacts
+- IDE files
+- OS-specific files
+
+#### build.properties
+- Project properties
+- Database connection details
+- Tomcat location
+- Version information
+
+## Lines of Code Summary
+
+- Models: ~150 lines
+- DAOs: ~400 lines
+- Servlets: ~600 lines
+- JSP Files: ~700 lines
+- SQL: ~50 lines
+- CSS: ~300 lines
+- Configuration: ~100 lines
+- **Total: ~2,300 lines**
+
+## Dependencies
+
+### Runtime
+- Java 8+ (JDK/JRE)
+- Apache Tomcat 9.0
+- MySQL 5.7+
+- MySQL Connector/J JDBC driver
+
+### Build
+- Java compiler (javac)
+- JAR tool
+- Build scripts (bat/sh)
+
+### No external frameworks
+- No Spring
+- No Hibernate
+- No JSF
+- No other web frameworks
+
+## Database Tables
+
+### users
+- id (PRIMARY KEY)
+- name
+- email (UNIQUE)
+- password
+- role
+- created_at
+
+### events
+- event_id (PRIMARY KEY)
+- title
+- description
+- date
+- created_by (FOREIGN KEY)
+- created_at
+
+### registrations
+- id (PRIMARY KEY)
+- student_id (FOREIGN KEY)
+- event_id (FOREIGN KEY)
+- registered_at
+- UNIQUE(student_id, event_id)
+
+## Package Structure
+
+```
+com.campusevent
+├── models       - Entity classes
+├── dao          - Data access objects
+├── servlets     - HTTP request handlers
+└── util         - Utility classes
+```
+
+## Total File Count
+
+- Java Source Files: 11
+- JSP Files: 8
+- CSS Files: 1
+- SQL Files: 1
+- Build Scripts: 2
+- Documentation: 5
+- Configuration: 3
+- **Total: 31 files**
+
+---
+
+For more information, see README.md

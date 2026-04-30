@@ -1,0 +1,218 @@
+# Campus Event Registration System - API/URL Reference
+
+## Application URLs
+
+Base URL: http://localhost:8080/CampusEventRegistration
+
+## Public Endpoints
+
+### Authentication
+- GET  /login           - Display login page
+- POST /login           - Process login form
+- GET  /register        - Display registration page
+- POST /register        - Process student registration
+- GET  /logout          - Logout and invalidate session
+
+## Admin Endpoints (Requires admin role)
+
+### Dashboard
+- GET /adminDashboard   - Admin dashboard page
+
+### Event Management
+- GET  /createEvent     - Display event creation form
+- POST /createEvent     - Create new event
+- GET  /viewEvents      - View all created events (by admin)
+
+### Registration Management
+- GET /viewRegistrations?eventId={eventId} - View registered students for an event
+
+## Student Endpoints (Requires student role)
+
+### Dashboard
+- GET /studentDashboard - Student dashboard page
+
+### Event Operations
+- GET  /viewEvents      - View all available events (different from admin view)
+- POST /applyEvent      - Register for an event (requires eventId parameter)
+
+### Registration Management
+- GET /viewRegistrations - View personal event registrations
+
+## JSP Files (Accessible directly)
+
+- /login.jsp            - Login page
+- /register.jsp         - Registration page
+- /index.jsp            - Redirects to /login
+- /adminDashboard.jsp   - Admin dashboard (requires admin session)
+- /createEvent.jsp      - Event creation form (requires admin session)
+- /studentDashboard.jsp - Student dashboard (requires student session)
+- /viewEvents.jsp       - Events list (requires session)
+- /viewRegistrations.jsp - Registrations details (requires session)
+
+## Static Resources
+
+- /css/style.css        - Application stylesheet
+
+## HTTP Methods
+
+### GET Requests
+- Retrieve pages
+- Display forms
+- Access dashboards
+- Retrieve data for display
+
+### POST Requests
+- Login
+- Registration
+- Create events
+- Apply for events
+
+## Required Session Attributes
+
+### After successful login, session contains:
+- userId: Integer (user ID)
+- userName: String (user name)
+- userRole: String (either "admin" or "student")
+
+## Role-Based Access
+
+### Admin Role
+- Can access: createEvent, adminDashboard, viewEvents (admin view), viewRegistrations
+- Cannot access: studentDashboard, applyEvent
+
+### Student Role
+- Can access: studentDashboard, viewEvents (student view), applyEvent, viewRegistrations (personal)
+- Cannot access: adminDashboard, createEvent
+
+## Form Parameters
+
+### Login Form (/login)
+- email: User email
+- password: User password
+
+### Registration Form (/register)
+- name: Full name
+- email: Email address
+- password: Password
+- confirmPassword: Password confirmation
+
+### Create Event Form (/createEvent)
+- title: Event title
+- description: Event description
+- date: Event date (YYYY-MM-DD format)
+
+### Apply Event Form (/applyEvent)
+- eventId: ID of event to register for
+
+## Response Codes
+
+### 200 OK
+- Page/form displayed successfully
+- Data retrieved successfully
+- Operation completed successfully
+
+### 302 Redirect
+- After successful login (redirects to dashboard)
+- After logout (redirects to login)
+- After event creation (redirects to viewEvents)
+- Invalid session (redirects to login)
+
+### 405 Method Not Allowed
+- POST to GET-only endpoints
+- GET to POST-only endpoints
+
+## Session Management
+
+### Session Timeout
+- Default: 30 minutes
+- Configured in: WebContent/WEB-INF/web.xml
+
+### Session Cookie
+- HttpOnly: true (security feature)
+- Name: JSESSIONID
+
+## Error Handling
+
+### Common Error Messages
+- "Invalid email or password!" - Login failed
+- "Email already registered!" - Registration with existing email
+- "Passwords do not match!" - Password mismatch in registration
+- "You are already registered for this event!" - Duplicate registration
+
+## Navigation Flow
+
+### First Time User
+1. Access root URL → redirects to /login
+2. Click "Register here" → /register
+3. Fill registration form → POST /register
+4. See success message → /register (with form)
+5. Click "Login here" → /login
+6. Enter credentials → POST /login
+7. Redirects to /studentDashboard
+
+### Returning Student
+1. Access /login
+2. Enter credentials → POST /login
+3. Redirects to /studentDashboard
+4. Click "Available Events" → /viewEvents
+5. Click "Register" → POST /applyEvent
+6. Redirects back to /viewEvents
+7. Click "My Registrations" → /viewRegistrations
+8. Click "Logout" → /logout → /login
+
+### Admin Flow
+1. Access /login
+2. Enter admin credentials → POST /login
+3. Redirects to /adminDashboard
+4. Click "Create Event" → /createEvent
+5. Fill form → POST /createEvent
+6. Redirects to /viewEvents
+7. Click "View Registrations" → /viewRegistrations?eventId=X
+8. See registered students
+9. Click "Logout" → /logout → /login
+
+## Database Query Operations
+
+### UserDAO Methods
+- registerUser(name, email, password, role) - Create new user
+- emailExists(email) - Check if email is registered
+- authenticateUser(email, password) - Validate login credentials
+- getUserById(id) - Get user details
+
+### EventDAO Methods
+- createEvent(title, description, date, createdBy) - Create new event
+- getAllEvents() - Get all events
+- getEventById(eventId) - Get specific event
+- getEventsByAdmin(adminId) - Get events by specific admin
+- deleteEvent(eventId) - Delete event
+
+### RegistrationDAO Methods
+- registerForEvent(studentId, eventId) - Register student for event
+- isStudentRegistered(studentId, eventId) - Check if already registered
+- getRegistrationsByEvent(eventId) - Get all registrations for an event
+- getRegistrationsByStudent(studentId) - Get all registrations of a student
+- getRegistrationCount(eventId) - Count registrations for an event
+- deleteRegistration(registrationId) - Cancel a registration
+
+## Debugging URLs (for testing)
+
+After setting up the application:
+
+1. Test database connection: Check Tomcat logs
+2. Test login: http://localhost:8080/CampusEventRegistration/login
+3. Test sample admin account: admin@campus.com / admin123
+4. Test sample student account: john@campus.com / john123
+
+## Security Notes
+
+1. All database queries use Prepared Statements
+2. Session-based authentication (no JWT)
+3. Role-based access control on servlet level
+4. Form validation on both client and server
+5. Unique email constraint in database
+6. Duplicate registration prevention
+7. HttpOnly session cookies
+
+---
+
+For more information, see README.md

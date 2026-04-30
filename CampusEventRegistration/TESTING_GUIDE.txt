@@ -1,0 +1,530 @@
+# Testing Guide - Campus Event Registration System
+
+## Pre-Testing Checklist
+
+Before testing, verify:
+
+- [ ] MySQL is running with campus_event_db
+- [ ] Tomcat is running on port 8080
+- [ ] Application is accessible at http://localhost:8080/CampusEventRegistration
+- [ ] Database contains sample data
+- [ ] Browser allows cookies (for sessions)
+- [ ] No JavaScript errors in console (F12)
+
+## Testing Scenarios
+
+### TEST 1: Database Connectivity
+
+**Objective:** Verify database is properly connected
+
+**Steps:**
+1. Open MySQL Command Line or Workbench
+2. Connect to database:
+   ```sql
+   USE campus_event_db;
+   ```
+3. Check tables:
+   ```sql
+   SHOW TABLES;
+   ```
+4. Verify data:
+   ```sql
+   SELECT COUNT(*) FROM users;
+   SELECT COUNT(*) FROM events;
+   SELECT COUNT(*) FROM registrations;
+   ```
+
+**Expected Results:**
+- Database `campus_event_db` exists
+- 3 tables: users, events, registrations
+- At least 4 users (1 admin + 3 students)
+- At least 3 events
+- Some registrations exist
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 2: Application Access
+
+**Objective:** Verify application loads correctly
+
+**Steps:**
+1. Open browser
+2. Navigate to: http://localhost:8080/CampusEventRegistration
+3. Wait for page to load
+4. Verify login page appears
+
+**Expected Results:**
+- Login page loads without errors
+- Header displays "Campus Event Registration System"
+- Email and password input fields visible
+- "Register here" link visible
+- CSS styling applied (not plain HTML)
+- No 404 or 500 errors
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 3: Admin Login
+
+**Objective:** Verify admin authentication and role-based redirection
+
+**Steps:**
+1. Navigate to: http://localhost:8080/CampusEventRegistration
+2. Enter email: admin@campus.com
+3. Enter password: admin123
+4. Click Login
+5. Wait for redirection
+6. Verify dashboard appears
+
+**Expected Results:**
+- No error messages displayed
+- Redirected to admin dashboard
+- Page title shows "Admin Dashboard"
+- Welcome message shows: "Welcome, Admin User (Admin)"
+- Navigation shows: Create Event, View Events, Logout
+- No "Available Events" or "My Registrations" links
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 4: Student Registration
+
+**Objective:** Verify new student registration process
+
+**Steps:**
+1. Click Logout
+2. Click "Register here"
+3. Fill registration form:
+   - Name: Test Student
+   - Email: test@campus.com
+   - Password: test123
+   - Confirm Password: test123
+4. Click Register
+5. Verify success message
+
+**Expected Results:**
+- No validation errors
+- Success message: "Registration successful! Please login."
+- Form remains on register.jsp
+- Can see "Login here" link
+- Email test@campus.com exists in database
+
+**Verification:**
+```sql
+SELECT * FROM users WHERE email = 'test@campus.com';
+```
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 5: Student Login
+
+**Objective:** Verify student authentication
+
+**Steps:**
+1. Click "Login here"
+2. Enter email: test@campus.com
+3. Enter password: test123
+4. Click Login
+5. Verify student dashboard appears
+
+**Expected Results:**
+- No error messages
+- Redirected to student dashboard
+- Welcome message shows: "Welcome, Test Student"
+- Navigation shows: Available Events, My Registrations, Logout
+- No "Create Event" option visible
+- Feature list displays student features
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 6: View Available Events (Student)
+
+**Objective:** Verify student can view all events
+
+**Steps:**
+1. (Logged in as student)
+2. Click "Available Events"
+3. Wait for events to load
+4. Observe events list
+
+**Expected Results:**
+- Events table displays
+- Shows columns: Event Title, Description, Date, Registrations, Action
+- At least 3 events visible from sample data
+- Each event shows registration count (e.g., "2 students")
+- Register button visible for each event
+- No "View Registrations" link (admin only)
+
+**Expected Events:**
+1. Tech Conference 2024
+2. Sports Day
+3. Cultural Festival
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 7: Register for Event
+
+**Objective:** Verify student can register for an event
+
+**Steps:**
+1. (Logged in as student - test@campus.com)
+2. On Available Events page
+3. Click Register for "Tech Conference 2024"
+4. Wait for redirection
+5. Verify success (page reloads)
+
+**Expected Results:**
+- No error messages
+- Page stays on Available Events
+- Tech Conference registration count increased by 1
+- Register button may be disabled (if checking duplicate registration)
+
+**Verification:**
+```sql
+SELECT * FROM registrations WHERE student_id = (SELECT id FROM users WHERE email = 'test@campus.com');
+```
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 8: View Personal Registrations (Student)
+
+**Objective:** Verify student can see their registrations
+
+**Steps:**
+1. (Logged in as student)
+2. Click "My Registrations"
+3. Observe registrations list
+
+**Expected Results:**
+- Table displays registered events
+- Shows: Event Title, Description, Date
+- At least one event appears (from TEST 7)
+- Can see "Tech Conference 2024" in list
+- Back link or navigation to events
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 9: Create New Event (Admin)
+
+**Objective:** Verify admin can create events
+
+**Steps:**
+1. Login as admin: admin@campus.com / admin123
+2. Click "Create Event"
+3. Fill form:
+   - Event Title: New Test Event
+   - Description: This is a test event
+   - Event Date: 2024-12-25 (future date)
+4. Click "Create Event"
+5. Verify redirection
+
+**Expected Results:**
+- No validation errors
+- Redirected to "My Events" (View Events for admin)
+- New event appears in list
+- Event shows title, description, and date
+
+**Verification:**
+```sql
+SELECT * FROM events WHERE title = 'New Test Event';
+```
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 10: View Event Registrations (Admin)
+
+**Objective:** Verify admin can see registered students
+
+**Steps:**
+1. (Logged in as admin)
+2. Click "My Events"
+3. Click "View Registrations" for any event
+4. Observe registrations list
+
+**Expected Results:**
+- Page shows event details (title, description, date)
+- Shows "Registered Students:" section
+- Table displays: Student ID, Name, Email
+- Shows at least one student (from earlier tests)
+- Back to My Events link
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 11: Validation Tests
+
+**Objective:** Verify form validation works
+
+#### 11.1 Empty Login Form
+**Steps:**
+1. Go to login page
+2. Leave email and password empty
+3. Click Login
+
+**Expected Result:**
+- Error message displayed or validation shown
+- Not logged in
+
+**Status:** ✓ PASS / ✗ FAIL
+
+#### 11.2 Wrong Login Credentials
+**Steps:**
+1. Enter email: wrong@email.com
+2. Enter password: wrongpass
+3. Click Login
+
+**Expected Result:**
+- Error message: "Invalid email or password!"
+- Stay on login page
+- Not logged in
+
+**Status:** ✓ PASS / ✗ FAIL
+
+#### 11.3 Duplicate Email Registration
+**Steps:**
+1. Go to register page
+2. Try to register with existing email: john@campus.com
+3. Fill all fields
+4. Click Register
+
+**Expected Result:**
+- Error message: "Email already registered!"
+- Stay on register page
+- No duplicate user created
+
+**Status:** ✓ PASS / ✗ FAIL
+
+#### 11.4 Password Mismatch
+**Steps:**
+1. Go to register page
+2. Fill form:
+   - Name: Test
+   - Email: newtest@test.com
+   - Password: pass123
+   - Confirm Password: pass456
+3. Click Register
+
+**Expected Result:**
+- Error message: "Passwords do not match!"
+- Stay on register page
+- User not created
+
+**Status:** ✓ PASS / ✗ FAIL
+
+#### 11.5 Duplicate Event Registration
+**Steps:**
+1. Login as student who already registered for event
+2. Try to register for same event again
+
+**Expected Result:**
+- Error message or registration prevented
+- Cannot register twice
+- No duplicate in database
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 12: Logout Functionality
+
+**Objective:** Verify session invalidation on logout
+
+**Steps:**
+1. Login as student
+2. Click Logout
+3. Try to go back using browser back button
+4. Attempt to access student dashboard directly: http://localhost:8080/CampusEventRegistration/studentDashboard
+
+**Expected Results:**
+- After logout, redirected to login page
+- Browser back doesn't show previous page
+- Cannot access protected pages without logging in
+- Session cookie cleared
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 13: Session Security
+
+**Objective:** Verify session-based access control
+
+**Steps:**
+1. Login as student
+2. Copy URL of admin dashboard if accessible: /adminDashboard
+3. Try direct access to: http://localhost:8080/CampusEventRegistration/adminDashboard
+4. Try direct access to: http://localhost:8080/CampusEventRegistration/createEvent
+
+**Expected Results:**
+- Cannot access admin-only pages with student session
+- Redirected to login or error page
+- No admin interface accessible
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 14: Database Data Integrity
+
+**Objective:** Verify database constraints work
+
+**Steps:**
+1. After running all tests, run these queries:
+   ```sql
+   USE campus_event_db;
+   
+   -- Check unique email constraint
+   SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;
+   
+   -- Check foreign keys
+   SELECT * FROM events WHERE created_by NOT IN (SELECT id FROM users);
+   SELECT * FROM registrations WHERE student_id NOT IN (SELECT id FROM users);
+   SELECT * FROM registrations WHERE event_id NOT IN (SELECT event_id FROM events);
+   
+   -- Check unique registrations
+   SELECT student_id, event_id, COUNT(*) FROM registrations GROUP BY student_id, event_id HAVING COUNT(*) > 1;
+   ```
+
+**Expected Results:**
+- No duplicate emails
+- No orphaned foreign keys
+- No duplicate registrations
+- All data integrity maintained
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 15: Browser Compatibility
+
+**Objective:** Verify application works in different browsers
+
+**Test Browsers:**
+- Chrome ✓ / ✗
+- Firefox ✓ / ✗
+- Safari ✓ / ✗
+- Edge ✓ / ✗
+
+**Test Points:**
+- [ ] Login page renders correctly
+- [ ] Forms submit properly
+- [ ] Tables display correctly
+- [ ] Navigation works
+- [ ] CSS styling applies
+- [ ] Session works (cookies enabled)
+- [ ] No JavaScript errors
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+### TEST 16: Concurrent Users
+
+**Objective:** Verify multiple simultaneous sessions work
+
+**Steps:**
+1. Open browser 1: Login as admin
+2. Open browser 2: Login as student
+3. In browser 1: Create new event
+4. In browser 2: Refresh events list
+5. Verify new event visible in student browser
+6. In browser 2: Register for new event
+7. In browser 1: Check registrations
+8. Verify registration shows in admin view
+
+**Expected Results:**
+- Both sessions maintain independently
+- Data updated in real-time across sessions
+- No session conflicts
+- Each user sees correct data
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+## Performance Testing
+
+### Response Time Measurements
+
+1. **Login Page Load:** ___ seconds (target: < 2s)
+2. **Admin Dashboard Load:** ___ seconds (target: < 2s)
+3. **View Events Load:** ___ seconds (target: < 2s)
+4. **Create Event Submit:** ___ seconds (target: < 2s)
+5. **Register for Event:** ___ seconds (target: < 2s)
+
+**Status:** ✓ ACCEPTABLE / ✗ SLOW
+
+---
+
+## Load Testing (Optional)
+
+### Simulate multiple users registering simultaneously:
+
+**Tool:** Apache JMeter or similar
+
+**Test Case:**
+1. Create 100 user registrations
+2. Have all 50 students register for same event
+3. Check system response time and stability
+
+**Expected:**
+- System remains responsive
+- No data corruption
+- No duplicate registrations
+- Database queries complete < 1 second
+
+**Status:** ✓ PASS / ✗ FAIL
+
+---
+
+## Final Checklist
+
+All tests completed: ✓ YES / ✗ NO
+
+### Summary
+- Functionality Tests: ___ / 16 passed
+- Validation Tests: ___ / 5 passed
+- Security Tests: ___ / 2 passed
+- Database Tests: ___ / 1 passed
+- Browser Tests: ___ / 4 passed
+
+**Overall Status:** ✓ READY FOR PRODUCTION / ✗ ISSUES FOUND
+
+---
+
+## Issues Found
+
+If any test failed, document here:
+
+| Test # | Issue | Severity | Solution |
+|--------|-------|----------|----------|
+|        |       | HIGH/MEDIUM/LOW |  |
+
+---
+
+## Sign-Off
+
+**Tested By:** __________________ **Date:** __________
+
+**Approved By:** ________________ **Date:** __________
+
+---
+
+For detailed information, see README.md or DEPLOYMENT_GUIDE.txt

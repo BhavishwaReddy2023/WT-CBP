@@ -1,0 +1,51 @@
+# Build outputs
+build/
+*.war
+*.jar
+*.class
+dist/
+
+# IDE files
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+*.swp
+*.swo
+
+# Tomcat
+work/
+temp/
+logs/
+
+# Database
+*.sql.bak
+*.sql~
+
+# OS files
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Java compilation
+bin/
+target/
+*.o
+*.a
+
+# Package files
+*.tar.gz
+*.zip
+*.rar
+
+# IDE specific files
+*.sublime-project
+*.sublime-workspace
+
+# Backup files
+*~
+*.bak

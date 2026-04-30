@@ -1,0 +1,514 @@
+# Installation and Troubleshooting Guide
+
+## Pre-Installation Checklist
+
+Before starting, ensure you have:
+
+- [ ] JDK 8 or higher installed
+- [ ] MySQL 5.7 or higher running
+- [ ] Apache Tomcat 9.0 installed
+- [ ] MySQL JDBC driver (mysql-connector-java-*.jar)
+- [ ] Adequate disk space for project files
+- [ ] Administrator access to modify Tomcat and MySQL
+
+## Installation Issues and Solutions
+
+### 1. Java Not Found / JDK Not Installed
+
+**Problem:**
+```
+'javac' is not recognized as an internal or external command
+```
+
+**Solution:**
+1. Download JDK 8 or higher from oracle.com
+2. Install to default location
+3. Add JAVA_HOME to system environment variables:
+   
+   **Windows:**
+   - Right-click Computer → Properties → Environment Variables
+   - New System Variable:
+     - Name: JAVA_HOME
+     - Value: C:\Program Files\Java\jdk1.8.0_xxx
+   - Add to PATH: %JAVA_HOME%\bin
+   - Restart command prompt
+
+   **Linux/Mac:**
+   ```bash
+   export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+   echo $JAVA_HOME
+   ```
+
+4. Verify:
+   ```bash
+   java -version
+   javac -version
+   ```
+
+### 2. MySQL Not Running
+
+**Problem:**
+```
+Connection refused: localhost:3306
+```
+
+**Solution:**
+
+   **Windows:**
+   - Open Services (services.msc)
+   - Find "MySQL80" or similar
+   - Right-click → Start
+   - Or use MySQL command line:
+     ```bash
+     "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe" --start
+     ```
+
+   **Linux/Mac:**
+   ```bash
+   # Start MySQL
+   sudo systemctl start mysql
+   
+   # Or using Homebrew (Mac)
+   brew services start mysql
+   ```
+
+   **Verify:**
+   ```bash
+   mysql -u root -p
+   SHOW DATABASES;
+   EXIT;
+   ```
+
+### 3. MySQL Access Denied
+
+**Problem:**
+```
+Access denied for user 'root'@'localhost' (using password: YES)
+```
+
+**Solution:**
+1. Check if password is correct in DBConnection.java
+2. Reset MySQL root password:
+
+   **Windows:**
+   ```bash
+   # Stop MySQL service first
+   mysql -u root
+   ALTER USER 'root'@'localhost' IDENTIFIED BY 'newpassword';
+   FLUSH PRIVILEGES;
+   ```
+
+   **Linux/Mac:**
+   ```bash
+   sudo mysqld_safe --skip-grant-tables &
+   mysql -u root
+   FLUSH PRIVILEGES;
+   ALTER USER 'root'@'localhost' IDENTIFIED BY 'newpassword';
+   FLUSH PRIVILEGES;
+   ```
+
+3. Update DBConnection.java:
+   ```java
+   private static final String PASSWORD = "newpassword";
+   ```
+
+### 4. Database Setup Script Fails
+
+**Problem:**
+```
+Error executing SQL script
+```
+
+**Solution:**
+1. Verify MySQL is running
+2. Run SQL commands one by one:
+   ```bash
+   mysql -u root -p < database_setup.sql
+   ```
+3. Or paste into MySQL Workbench:
+   - Open MySQL Workbench
+   - New Query Tab
+   - Copy entire database_setup.sql content
+   - Execute (Ctrl+Shift+Enter)
+
+4. Check for syntax errors in SQL script
+5. Verify database created:
+   ```sql
+   SHOW DATABASES;
+   USE campus_event_db;
+   SHOW TABLES;
+   ```
+
+### 5. MySQL Connector/JAR Not Found
+
+**Problem:**
+```
+Unable to load database driver
+com.mysql.jdbc.Driver
+```
+
+**Solution:**
+1. Download MySQL Connector/J:
+   - Visit: https://dev.mysql.com/downloads/connector/j/
+   - Download latest GA release
+
+2. Place JAR in Tomcat lib folder:
+   - Windows: `C:\Apache\apache-tomcat-9.0.x\lib\`
+   - Linux/Mac: `/path/to/tomcat/lib/`
+
+3. Find Tomcat location:
+   ```bash
+   # Linux/Mac
+   which catalina.sh
+   ```
+
+4. Verify JAR is there:
+   ```bash
+   ls $TOMCAT_HOME/lib/mysql-connector-java-*.jar
+   ```
+
+5. Restart Tomcat after adding JAR
+
+### 6. Tomcat Not Found / Not Installed
+
+**Problem:**
+```
+Cannot find Tomcat installation
+```
+
+**Solution:**
+
+   **Windows:**
+   - Download from: https://tomcat.apache.org/download-90.cgi
+   - Extract to: C:\Apache\apache-tomcat-9.0.x
+   - Set CATALINA_HOME environment variable
+
+   **Linux:**
+   ```bash
+   sudo apt-get install tomcat9
+   # Or download and extract
+   wget https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.70/bin/apache-tomcat-9.0.70.tar.gz
+   tar -xzf apache-tomcat-9.0.70.tar.gz
+   ```
+
+   **Mac:**
+   ```bash
+   brew install tomcat
+   # Or download and extract
+   ```
+
+### 7. Compilation Errors
+
+**Problem:**
+```
+error: package javax.servlet does not exist
+```
+
+**Solution:**
+1. Ensure servlet-api.jar is accessible
+2. Update build script with correct path:
+   ```bash
+   javac -cp $TOMCAT_HOME/lib/servlet-api.jar ...
+   ```
+3. Check Tomcat lib folder contains servlet-api.jar
+4. On Tomcat 10+, change imports to jakarta.servlet
+
+**Problem:**
+```
+cannot find symbol - variable request
+```
+
+**Solution:**
+1. Check JSP import statements
+2. Verify servlet-api.jar is in classpath during compilation
+3. Ensure all .java files are compiled before building WAR
+
+### 8. WAR File Creation Fails
+
+**Problem:**
+```
+'jar' is not recognized / jar command not found
+```
+
+**Solution:**
+1. Ensure JDK (not just JRE) is installed
+2. Add JDK/bin to PATH
+3. Verify jar tool exists:
+   ```bash
+   which jar
+   jar -version
+   ```
+
+### 9. Tomcat Startup Fails
+
+**Problem:**
+```
+Address already in use: 8080
+```
+
+**Solution:**
+1. Check what's using port 8080:
+   
+   **Windows:**
+   ```bash
+   netstat -ano | findstr :8080
+   taskkill /PID <PID> /F
+   ```
+
+   **Linux/Mac:**
+   ```bash
+   lsof -i :8080
+   kill -9 <PID>
+   ```
+
+2. Or change Tomcat port in catalina/conf/server.xml:
+   ```xml
+   <Connector port="8081" protocol="HTTP/1.1" />
+   ```
+
+**Problem:**
+```
+Cannot find script catalina.sh / startup.sh
+```
+
+**Solution:**
+1. Verify Tomcat installation location
+2. Check folder structure exists: `$TOMCAT_HOME/bin/`
+3. Make shell script executable (Linux/Mac):
+   ```bash
+   chmod +x $TOMCAT_HOME/bin/startup.sh
+   ```
+
+### 10. Application Won't Load (404 Error)
+
+**Problem:**
+```
+HTTP Status 404 - The requested resource is not available
+```
+
+**Solution:**
+1. Verify WAR file is in webapps folder:
+   ```bash
+   ls $TOMCAT_HOME/webapps/CampusEventRegistration.war
+   ```
+
+2. Check Tomcat unpacked the WAR:
+   ```bash
+   ls $TOMCAT_HOME/webapps/CampusEventRegistration/
+   ```
+
+3. If not unpacked:
+   - Delete CampusEventRegistration folder
+   - Restart Tomcat
+   - Tomcat will auto-extract
+
+4. Check logs for errors:
+   ```bash
+   tail -f $TOMCAT_HOME/logs/catalina.out
+   ```
+
+5. Verify web.xml is valid:
+   - Check WEB-INF/web.xml syntax
+   - Use XML validator online if needed
+
+### 11. JSP Pages Show Source Code
+
+**Problem:**
+```
+<%@ page ... %>
+<% ... %>
+```
+(Raw JSP code displayed in browser)
+
+**Solution:**
+1. Verify .jsp files are in WebContent root
+2. Check web.xml has proper servlet mappings
+3. Ensure Tomcat installed JSP compiler:
+   - Check $TOMCAT_HOME/lib/jasper.jar exists
+4. Check file extension is exactly .jsp (not .jsp.txt)
+5. Restart Tomcat
+
+### 12. Session/Login Issues
+
+**Problem:**
+```
+Session not persisting / Gets logged out immediately
+```
+
+**Solution:**
+1. Check browser allows cookies
+2. Verify session timeout in web.xml:
+   ```xml
+   <session-config>
+       <cookie-config>
+           <http-only>true</http-only>
+       </cookie-config>
+   </session-config>
+   ```
+
+3. Check if JSESSIONID cookie is set:
+   - Open browser DevTools (F12)
+   - Go to Application → Cookies
+   - Look for JSESSIONID cookie
+
+4. Disable HttpOnly temporarily for testing:
+   - Edit web.xml
+   - Remove http-only setting
+   - Restart Tomcat
+
+### 13. Servlet Not Found
+
+**Problem:**
+```
+The servlet com.campusevent.servlets.LoginServlet was not found
+```
+
+**Solution:**
+1. Verify classes compiled to WEB-INF/classes:
+   ```bash
+   ls WEB-INF/classes/com/campusevent/servlets/LoginServlet.class
+   ```
+
+2. Check web.xml servlet-class matches exactly:
+   ```xml
+   <servlet-class>com.campusevent.servlets.LoginServlet</servlet-class>
+   ```
+
+3. Verify all DAO and Model classes also compiled:
+   ```bash
+   ls WEB-INF/classes/com/campusevent/dao/*.class
+   ls WEB-INF/classes/com/campusevent/models/*.class
+   ```
+
+4. Clean and rebuild:
+   ```bash
+   rm -rf build/
+   # Run build script again
+   ```
+
+### 14. ImportError in Servlets
+
+**Problem:**
+```
+cannot find symbol - class HttpServletRequest
+```
+
+**Solution:**
+1. Verify servlet-api.jar in Tomcat/lib
+2. Ensure DBConnection.java compiles first
+3. Compile in correct order:
+   - Models first
+   - Util second
+   - DAO third (depends on models and util)
+   - Servlets last (depends on all above)
+
+### 15. Database Not Showing Data
+
+**Problem:**
+```
+Login works but no data shows / Empty tables
+```
+
+**Solution:**
+1. Verify sample data was inserted:
+   ```sql
+   USE campus_event_db;
+   SELECT COUNT(*) FROM users;
+   SELECT * FROM users;
+   ```
+
+2. If no data, re-run setup script:
+   ```bash
+   mysql -u root -p campus_event_db < database_setup.sql
+   ```
+
+3. Verify credentials match actual users:
+   - Admin: admin@campus.com / admin123
+   - Students: john@campus.com / john123
+
+4. Check database uses correct charset:
+   ```sql
+   SHOW CREATE TABLE users;
+   ```
+
+## Deployment Verification Checklist
+
+After installation, verify:
+
+- [ ] MySQL server is running
+- [ ] Database `campus_event_db` exists
+- [ ] Tables exist (users, events, registrations)
+- [ ] Sample data is populated
+- [ ] Tomcat is running on port 8080
+- [ ] WAR file is in webapps folder
+- [ ] WAR file was extracted to CampusEventRegistration/
+- [ ] Can access http://localhost:8080/CampusEventRegistration
+- [ ] Login page loads
+- [ ] Can login with admin account
+- [ ] Can create new event
+- [ ] Can register new student
+- [ ] Can register student for event
+
+## Log Files to Check
+
+When troubleshooting, check these logs:
+
+1. **Tomcat Logs:**
+   ```
+   $TOMCAT_HOME/logs/catalina.out        (Main log)
+   $TOMCAT_HOME/logs/catalina.YYYY-MM-DD.log
+   ```
+
+2. **MySQL Logs:**
+   - Windows: `C:\ProgramData\MySQL\MySQL Server 8.0\Data\`
+   - Linux: `/var/log/mysql/`
+
+3. **Web Application Log:**
+   ```
+   $TOMCAT_HOME/logs/localhost/CampusEventRegistration/
+   ```
+
+## Performance Tuning
+
+If application is slow:
+
+1. Increase MySQL max_connections:
+   ```sql
+   SET GLOBAL max_connections = 1000;
+   ```
+
+2. Increase Tomcat memory:
+   ```bash
+   # Edit catalina.sh or setenv.sh
+   CATALINA_OPTS="-Xms512m -Xmx1024m"
+   ```
+
+3. Enable query caching in MySQL:
+   ```sql
+   SET GLOBAL query_cache_type = 1;
+   SET GLOBAL query_cache_size = 268435456;
+   ```
+
+## Complete Fresh Install (If All Else Fails)
+
+1. Uninstall everything (MySQL, Tomcat, JDK)
+2. Restart computer
+3. Install in this order:
+   - JDK first
+   - MySQL second
+   - Tomcat third
+   - MySQL Connector JAR
+4. Follow QUICK_START.md step by step
+5. Restart after each major step
+
+## Getting Help
+
+1. Check all logs first
+2. Verify all checklist items
+3. Try fresh install if multiple issues
+4. Review README.md for detailed info
+5. Check API_REFERENCE.txt for endpoints
+
+---
+
+For more help, see README.md or DEPLOYMENT_GUIDE.txt

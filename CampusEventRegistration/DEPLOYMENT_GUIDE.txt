@@ -1,0 +1,241 @@
+========================================================
+CAMPUS EVENT REGISTRATION SYSTEM - DEPLOYMENT GUIDE
+========================================================
+
+QUICK START (5 STEPS)
+
+Step 1: Database Setup
+========================
+1. Open MySQL command prompt or MySQL Workbench
+2. Run the database_setup.sql script:
+   mysql -u root -p < database_setup.sql
+
+3. Verify:
+   mysql -u root -p
+   USE campus_event_db;
+   SHOW TABLES;
+   SELECT * FROM users;
+
+Step 2: Update Database Credentials
+====================================
+1. Open: src/com/campusevent/util/DBConnection.java
+2. Update these lines with your MySQL credentials:
+   - URL: jdbc:mysql://localhost:3306/campus_event_db
+   - USER: root (or your username)
+   - PASSWORD: (your password)
+
+Step 3: Add MySQL JDBC Driver
+==============================
+1. Download MySQL Connector/J from:
+   https://dev.mysql.com/downloads/connector/j/
+
+2. Extract and place the JAR file in:
+   $TOMCAT_HOME/lib/mysql-connector-java-*.jar
+
+   Example on Windows:
+   C:\Apache\apache-tomcat-9.0.x\lib\mysql-connector-java-8.0.23.jar
+
+Step 4: Compile and Create WAR File
+====================================
+Option A: Using Eclipse IDE
+-----------------------------
+1. Create new Dynamic Web Project
+2. Set Project facets: Java 8, Dynamic Web Module 3.0
+3. Add Apache Tomcat 9.0 as runtime
+4. Copy src folder contents to src/
+5. Copy WebContent folder contents
+6. Right-click project → Properties → Project Facets
+7. Convert to faceted form
+8. Right-click project → Export → WAR file
+9. Save to: $TOMCAT_HOME/webapps/CampusEventRegistration.war
+
+Option B: Using Command Line (Windows)
+---------------------------------------
+cd CampusEventRegistration
+mkdir build
+mkdir build\classes
+
+javac -d build\classes -sourcepath src src\com\campusevent\models\*.java
+javac -cp build\classes -d build\classes -sourcepath src src\com\campusevent\util\*.java
+javac -cp build\classes -d build\classes -sourcepath src src\com\campusevent\dao\*.java
+javac -cp build\classes;"C:\Apache\apache-tomcat-9.0.x\lib\servlet-api.jar" -d build\classes -sourcepath src src\com\campusevent\servlets\*.java
+
+mkdir build\CampusEventRegistration\WEB-INF\classes
+xcopy build\classes build\CampusEventRegistration\WEB-INF\classes\ /E /I
+xcopy WebContent\css build\CampusEventRegistration\css\ /E /I
+copy WebContent\*.jsp build\CampusEventRegistration\
+copy WebContent\WEB-INF\web.xml build\CampusEventRegistration\WEB-INF\
+
+cd build\CampusEventRegistration
+jar -cvf ..\CampusEventRegistration.war *
+cd ..\..
+copy build\CampusEventRegistration.war "C:\Apache\apache-tomcat-9.0.x\webapps\"
+
+Option C: Using Command Line (Linux/Mac)
+-----------------------------------------
+cd CampusEventRegistration
+mkdir -p build/classes
+
+javac -d build/classes -sourcepath src src/com/campusevent/models/*.java
+javac -cp build/classes -d build/classes -sourcepath src src/com/campusevent/util/*.java
+javac -cp build/classes -d build/classes -sourcepath src src/com/campusevent/dao/*.java
+javac -cp build/classes:$TOMCAT_HOME/lib/servlet-api.jar -d build/classes -sourcepath src src/com/campusevent/servlets/*.java
+
+mkdir -p build/CampusEventRegistration/WEB-INF/classes
+cp -r build/classes/* build/CampusEventRegistration/WEB-INF/classes/
+cp -r WebContent/css build/CampusEventRegistration/
+cp WebContent/*.jsp build/CampusEventRegistration/
+cp WebContent/WEB-INF/web.xml build/CampusEventRegistration/WEB-INF/
+
+cd build/CampusEventRegistration
+jar -cvf ../CampusEventRegistration.war *
+cd ../..
+cp build/CampusEventRegistration.war $TOMCAT_HOME/webapps/
+
+Step 5: Start Tomcat and Access Application
+==============================================
+Windows:
+   cd C:\Apache\apache-tomcat-9.0.x\bin
+   startup.bat
+   
+Linux/Mac:
+   cd /path/to/apache-tomcat-9.0.x/bin
+   ./startup.sh
+
+Open browser: http://localhost:8080/CampusEventRegistration
+
+VERIFY INSTALLATION
+===================
+1. Login Page appears
+2. Try admin login:
+   Email: admin@campus.com
+   Password: admin123
+3. Create an event
+4. Register new student account
+5. Student login and register for event
+
+TOMCAT LOCATIONS
+================
+Windows (Default):
+  C:\Apache\apache-tomcat-9.0.x\
+  
+Linux (Default):
+  /opt/tomcat/
+  /home/username/tomcat/
+  
+Mac:
+  /Library/Tomcat/
+
+Check where Tomcat is installed:
+  Windows: Look for apache-tomcat folder
+  Linux/Mac: whereis tomcat
+
+TROUBLESHOOTING
+===============
+
+1. "Unable to load database driver"
+   - Check MySQL Connector JAR is in $TOMCAT_HOME/lib/
+   - Restart Tomcat after adding JAR
+   
+2. "Access denied for user 'root'@'localhost'"
+   - Check MySQL is running
+   - Verify database credentials in DBConnection.java
+   - Check MySQL user has correct permissions
+
+3. "Table 'campus_event_db.users' doesn't exist"
+   - Run database_setup.sql again
+   - Verify database was created: SHOW DATABASES;
+
+4. "Servlet not found" (404 error)
+   - Check web.xml is in WEB-INF folder
+   - Verify servlet mappings in web.xml
+   - Restart Tomcat
+
+5. "JSP compilation error"
+   - Check JSP syntax
+   - Ensure import statements are correct
+   - Check Tomcat logs: $TOMCAT_HOME/logs/catalina.out
+
+6. "Cannot create servlet instance"
+   - Check Java classes are in WEB-INF/classes/com/campusevent/...
+   - Verify servlet class names match web.xml
+   - Check for missing import statements
+
+MYSQL OPERATIONS
+================
+
+To access database:
+  mysql -u root -p
+  USE campus_event_db;
+
+View tables:
+  SHOW TABLES;
+
+View users:
+  SELECT * FROM users;
+
+View events:
+  SELECT * FROM events;
+
+View registrations:
+  SELECT * FROM registrations;
+
+Reset password:
+  UPDATE users SET password='newpass' WHERE email='admin@campus.com';
+
+IMPORTANT NOTES
+===============
+1. Always backup your database before major changes
+2. Change default credentials before production use
+3. Use HTTPS in production environment
+4. Implement password hashing (MD5/SHA) for security
+5. Configure appropriate session timeout values
+6. Keep Tomcat and MySQL updated
+7. Monitor Tomcat logs for errors
+8. Use IDE debugger for development
+
+FILE LOCATIONS IN WAR
+====================
+CampusEventRegistration.war/
+├── WEB-INF/
+│   ├── classes/com/campusevent/...
+│   ├── lib/
+│   └── web.xml
+├── css/style.css
+├── *.jsp files
+└── index.jsp
+
+COMMON PORTS
+============
+Tomcat: 8080
+MySQL: 3306
+
+ECLIPSE SETUP (OPTIONAL)
+========================
+1. Window → Show View → Servers
+2. Right-click → New → Server
+3. Select Apache Tomcat v9.0
+4. Set Tomcat home directory
+5. Click Finish
+6. Create Dynamic Web Project
+7. Configure server runtime
+8. Add project to server
+9. Start server from Servers view
+10. Access: http://localhost:8080/CampusEventRegistration
+
+NETBEANS SETUP (OPTIONAL)
+=========================
+1. Tools → Servers
+2. Click Add Server
+3. Select Apache Tomcat
+4. Set Tomcat home
+5. Click Finish
+6. Create new Web Project
+7. Set server to Apache Tomcat
+8. Add sources
+9. Right-click project → Deploy
+10. Access: http://localhost:8080/CampusEventRegistration
+
+========================================================
+Need help? Check README.md for detailed information
+========================================================
